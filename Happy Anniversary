@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frostbound Gate</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(120,220,255,0.18), transparent 45%),
+        radial-gradient(circle at 70% 30%, rgba(80,140,255,0.14), transparent 50%),
+        linear-gradient(to bottom, #020912, #00040a);
+    height: 100vh;
+    overflow: hidden;
+    color: white;
+    cursor: none;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(120deg,
+        rgba(140,240,255,0.08),
+        rgba(100,200,255,0.04),
+        rgba(140,240,255,0.08)
+    );
+    animation: aurora 14s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes aurora {
+    0%,100% { opacity: 0.35; }
+    50% { opacity: 0.7; }
+}
+
+/* Stars */
+.star {
+    position: fixed;
+    width: 2px;
+    height: 2px;
+    background: #dff6ff;
+    opacity: 0.7;
+    animation: twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* Snow */
+.snow {
+    position: fixed;
+    top: -10px;
+    color: #ecfbff;
+    opacity: 0.9;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to { transform: translateY(120vh); }
+}
+
+/* Cursor */
+.iceCore {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, #ffffff 0%, #aee9ff 50%, transparent 70%);
+    box-shadow: 0 0 16px rgba(180,230,255,0.9);
+    z-index: 20;
+}
+
+.breath {
+    position: fixed;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle,
+        rgba(220,250,255,0.9) 0%,
+        rgba(200,240,255,0.4) 40%,
+        rgba(200,240,255,0) 70%);
+    animation: breathFade 1.2s ease-out forwards;
+}
+
+@keyframes breathFade {
+    to {
+        transform: scale(2.8);
+        opacity: 0;
+    }
+}
+
+/* Sections */
+.section {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.section.active {
+    display: flex;
+}
+
+.card {
+    background: rgba(240,250,255,0.97);
+    color: #0b2638;
+    padding: 48px;
+    border-radius: 30px;
+    box-shadow: 0 0 90px rgba(140,220,255,0.55);
+    max-width: 500px;
+    width: 100%;
+    animation: rise 1.3s ease;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    color: #4fcfff;
+}
+
+p {
+    line-height: 1.9;
+}
+
+input {
+    padding: 16px;
+    width: 100%;
+    border-radius: 18px;
+    border: 1px solid #b8e9ff;
+    margin: 22px 0;
+    font-size: 16px;
+}
+
+button {
+    padding: 16px 36px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #4fcfff, #bdf1ff);
+    color: #00324f;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 14px 34px rgba(140,220,255,0.6);
+    margin-top: 20px;
+}
+
+.timer {
+    font-size: 34px;
+    margin-top: 24px;
+    font-weight: bold;
+    color: #4fcfff;
+}
+
+/* Dragon */
+.dragon {
+    max-width: 320px;
+    margin-top: 28px;
+    animation: dragonPulse 3s ease-in-out infinite;
+}
+
+@keyframes dragonPulse {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(160,240,255,0.6)); }
+    50% { filter: drop-shadow(0 0 55px rgba(160,240,255,1)); }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_4a63bdbbb3.mp3">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="section active" id="page1">
+    <div class="card">
+        <h2>Frostbound Gate</h2>
+        <p>
+            This gate does not open for everyone.<br>
+            Only one code carries enough frost.
+        </p>
+        <input id="codeInput" placeholder="Enter frostbound code">
+        <button onclick="checkCode()">Unlock</button>
+        <div id="errorMsg"></div>
+    </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="section" id="page2">
+    <div class="card">
+        <h2>The Cold Awakens</h2>
+        <p>
+            The air stills.<br>
+            Ice begins to form around you.
+        </p>
+        <div class="timer" id="countdown"></div>
+    </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="section" id="page3">
+    <div class="card">
+        <h2>Legendary Inventory Unlocked</h2>
+        <p>
+            📦 New item discovered<br>
+            ❄️ Type: Frost Entity<br>
+            ⭐ Rarity: <strong>Legendary</strong>
+        </p>
+        <button onclick="showPage('page4')">Continue</button>
+    </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="section" id="page4">
+    <div class="card">
+        <h2>Bonding Sequence</h2>
+        <p>
+            This bond cannot be traded.<br>
+            It cannot be replaced.<br><br>
+            Once confirmed, it is permanent.
+        </p>
+        <button onclick="showPage('page5')">Confirm Bond</button>
+    </div>
+</div>
+
+<!-- PAGE 5 -->
+<div class="section" id="page5">
+    <div class="card">
+        <h2>Frost Dragon</h2>
+        <img class="dragon" src="frost-dragon.png" alt="Frost Dragon">
+        <p>
+            Chosen by ice.<br>
+            Bound by loyalty.<br><br>
+            ❄️🐉 Frostbound forever.
+        </p>
+    </div>
+</div>
+
+<script>
+const correctCode = "FROSTBOUND-ETERNAL";
+
+/* Stars */
+for (let i = 0; i < 220; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.top = Math.random() * 100 + "vh";
+    document.body.appendChild(s);
+}
+
+/* Snow */
+for (let i = 0; i < 200; i++) {
+    const snow = document.createElement("div");
+    snow.className = "snow";
+    snow.textContent = "❄";
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.fontSize = (10 + Math.random() * 22) + "px";
+    snow.style.animationDuration = (5 + Math.random() * 7) + "s";
+    document.body.appendChild(snow);
+}
+
+/* Cursor */
+const core = document.createElement("div");
+core.className = "iceCore";
+document.body.appendChild(core);
+
+function breath(x, y) {
+    const b = document.createElement("div");
+    b.className = "breath";
+    b.style.left = x + "px";
+    b.style.top = y + "px";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1200);
+}
+
+document.addEventListener("mousemove", e => {
+    core.style.left = e.clientX + "px";
+    core.style.top = e.clientY + "px";
+    if (Math.random() < 0.4) breath(e.clientX, e.clientY);
+});
+
+/* Flow */
+function showPage(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function checkCode() {
+    if (document.getElementById("codeInput").value.trim().toUpperCase() === correctCode) {
+        document.getElementById("bgMusic").play();
+        showPage("page2");
+        startCountdown();
+    } else {
+        document.getElementById("errorMsg").textContent = "The frost does not respond.";
+    }
+}
+
+function startCountdown() {
+    let t = 6;
+    const c = document.getElementById("countdown");
+    c.textContent = t + "s";
+    const i = setInterval(() => {
+        t--;
+        c.textContent = t + "s";
+        if (t <= 0) {
+            clearInterval(i);
+            showPage("page3");
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
